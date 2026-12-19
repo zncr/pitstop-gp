@@ -162,6 +162,9 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 600; tou
 .overlay[hidden] { display: none; }
 .overlay > .card { box-sizing: border-box; min-width: 0; }
 #garageCard { max-width: min(780px, 100%) !important; }
+/* the main menu covers the whole window, so the career setup steps get the full height instead of a strip under the timing boxes */
+#menu { position: fixed; z-index: 50; background: rgba(8, 10, 14, .94); }
+#menu > .card { margin: auto; }
 .card {
   background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin: auto;
   max-width: 500px; width: 100%; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px;
@@ -235,6 +238,13 @@ body.auto .touch { display: none !important; }
 .tbl td { padding: 3px 8px; font-family: var(--display); font-weight: 600; font-size: 17px; border-bottom: 1px solid var(--line); }
 .tbl td:last-child { text-align: right; }
 .tbl tr.me { background: rgba(255, 183, 3, .14); color: var(--amber); }
+/* race review: this season's races */
+.rrev { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 14px; }
+.rrev th, .rrev thead td { font: 600 10.5px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.rrev td { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+.rrev tbody td:first-child { font-family: var(--display); font-weight: 600; color: var(--dim); }
+.rrev tr.me td { background: rgba(255, 183, 3, .08); }
+.rrev b { color: var(--amber); font-weight: 600; }
 .rep { margin: 0; padding-left: 18px; color: #c3cad4; line-height: 1.45; font-size: 14px; }
 .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
 .part { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -2035,6 +2045,17 @@ details.mk > summary::after { content: '▸'; color: var(--dim); } details.mk[op
     const rec = Object.entries(HIST.records).filter(([, r]) => r.bestLap != null).sort((a, b) => a[0].localeCompare(b[0])).map(([n, r]) => '<tr><td>' + n + '</td><td>' + (r.wins ? r.wins + ' win' + (r.wins > 1 ? 's' : '') : 'best P' + r.bestPos) + '</td><td>' + fmt(r.bestLap) + '</td></tr>').join('');
     return '<details style="margin-top:8px"><summary class="lab" style="cursor:pointer">History · ' + HIST.titles + ' title' + (HIST.titles === 1 ? '' : 's') + '</summary>' + (rows ? '<table class="tbl"><tbody>' + rows + '</tbody></table>' : '') + (rec ? '<div class="lab" style="margin-top:8px">Your records by circuit (best result, best lap)</div><table class="tbl"><tbody>' + rec + '</tbody></table>' : '') + '</details>';
   }
+  function raceReviewHtml() {                          // this season's races, one row each, with a short summary on top
+    const log = (season && season.raceLog) || []; if (!log.length) return '';
+    const nm = (n) => n === 'You' || n === MATE ? '<b>' + disp(n) + '</b>' : n;
+    const fins = log.filter((x) => !x.ret), avg = fins.length ? (fins.reduce((a, x) => a + x.pos, 0) / fins.length).toFixed(1) : '–';
+    const pts = log.reduce((a, x) => a + x.pts, 0), wins = log.filter((x) => x.pos === 1).length, pods = log.filter((x) => x.pos <= 3).length;
+    const gain = log.filter((x) => x.grid).reduce((a, x) => a + (x.grid - x.pos), 0), best = Math.min(...log.map((x) => x.pos));
+    const sum = '<div class="wx" style="display:flex;flex-wrap:wrap;gap:6px 16px;margin:4px 0 6px"><span><b>' + pts + '</b> pts</span><span><b>' + wins + '</b> win' + (wins === 1 ? '' : 's') + '</span><span><b>' + pods + '</b> podium' + (pods === 1 ? '' : 's') + '</span><span>best <b>P' + best + '</b></span><span>average finish <b>' + avg + '</b></span><span>places gained <b>' + (gain > 0 ? '+' : '') + gain + '</b></span></div>';
+    const rows = log.map((x) => '<tr' + (x.pos <= 3 ? ' class="me"' : '') + '><td>R' + x.r + '</td><td>' + x.tr + (x.wx && x.wx !== 'dry' ? ' <span class="dim">· ' + x.wx + '</span>' : '') + '</td><td>' + (x.grid ? 'P' + x.grid + ' → ' : '') + (x.ret ? 'DNF' : 'P' + x.pos) + (x.pos === 1 ? ' 🏆' : '') + (x.mate ? ' <span class="dim">· #2 P' + x.mate + '</span>' : '') + '</td><td>' + x.pts + '</td><td>' + x.pits + '</td><td>' + nm(x.win) + '</td><td>' + (x.fl ? nm(x.fl) : '–') + (x.best != null ? ' <span class="dim">· you ' + fmt(x.best) + '</span>' : '') + '</td></tr>').join('');
+    return '<details class="mk" id="raceReview" open><summary><span>Race review · season ' + season.num + '</span><span class="dim">' + log.length + ' of ' + SCHEDULE.length + ' races</span></summary>' + sum +
+      '<div class="tblwrap"><table class="rrev"><thead><tr><td>Rd</td><td>Circuit</td><td>Grid → finish</td><td>Pts</td><td>Stops</td><td>Winner</td><td>Fastest lap</td></tr></thead><tbody>' + rows + '</tbody></table></div></details>';
+  }
   function goalsHtml() {
     if (!season.goals || !season.goals.length) return '';
     return '<div class="lab" style="margin-top:10px">Season objectives <span style="text-transform:none;letter-spacing:0;font-weight:500">(paid at the end of the season)</span></div><div class="opts" style="flex-direction:column;align-items:stretch">' + season.goals.map((g) => '<div class="opt" style="text-align:left;cursor:default;flex:none"><b>' + goalText(g) + '</b> <span style="float:right;color:var(--amber)">' + usd(g.pay) + '</span>' + (season.round > 0 ? '<div class="dim" style="margin-top:2px">' + goalNow(g) + '</div>' : '') + '</div>').join('') + '</div>';
@@ -2293,6 +2314,7 @@ details.mk > summary::after { content: '▸'; color: var(--dim); } details.mk[op
     { const mi = ranked.findIndex((c) => c.name === MATE), bp = mi >= 0 ? Math.min(pos, mi + 1) : pos; if (bp === 1) season.wins = (season.wins || 0) + 1; if (bp <= 3) season.podiums = (season.podiums || 0) + 1; }      // your team's best car counts
     const pts = POINTS[pos - 1] || 0, lines = [], news = [], prize = (PRIZE[pos - 1] || 6) + 4;
     season.newParts = [];
+    try { const mi = ranked.findIndex((c) => c.name === MATE), wx = season.weather && season.weather[season.round]; (season.raceLog = season.raceLog || []).push({ r: season.round + 1, tr: TR && TR.def ? TR.def.name : '', grid: P && P.gridPos ? P.gridPos : null, pos, pts: POINTS[pos - 1] || 0, mate: mi >= 0 ? mi + 1 : null, win: ranked[0] ? ranked[0].name : '', fl: aw && aw.laps && aw.laps[0] ? aw.laps[0].name : '', best: P && P.best != null ? P.best : null, pits: P ? P.pitStops || 0 : 0, ret: !!(P && P.retired), wx: wx ? wx.type : '' }); } catch (e) { /* the review is a bonus: never let it break a race */ }
     { const rc = season.rc || (season.rc = { races: 0, gain: 0, best: 99 }); rc.races++; rc.gain += (P && P.gridPos ? P.gridPos - pos : 0); rc.best = Math.min(rc.best, pos); }
     if (season.corr && !season.corr.known) { season.corr.known = true; lines.push('The drivers report the new ' + PARTS.find((x) => x.id === season.corr.part).name.toLowerCase() + ' is not working as the simulator said: a correlation problem. A practice test would have found it a race sooner.'); }
     if (season.corr) { season.corr.races -= (season.focus[season.corr.part] || 0) >= 3 ? 2 : 1; if (season.corr.races <= 0) { lines.push('Correlation problem solved: the ' + PARTS.find((x) => x.id === season.corr.part).name.toLowerCase() + ' upgrade now gives its full gain.'); season.corr = null; } }
@@ -2541,7 +2563,7 @@ details.mk > summary::after { content: '▸'; color: var(--dim); } details.mk[op
     g.fillStyle = '#9aa3b2'; g.font = '600 20px "Barlow Condensed", Arial Narrow, sans-serif'; g.fillText('#' + carNo, 176, 72); g.fillStyle = '#e9edf2'; g.font = '700 26px "Barlow Condensed", Arial Narrow, sans-serif'; g.fillText((t.tla || '---').toUpperCase(), 218, 73); g.fillStyle = '#9aa3b2'; g.font = '600 13px "Barlow Condensed", Arial Narrow, sans-serif'; g.fillText((t.name || 'Your team').slice(0, 22), 176, 86);
   }
   function renderTeam() {
-    const t = season.team; $('wkTeam').innerHTML = season.setupDone ? '' : setupBar('team'); try { $('loreBox').innerHTML = season.setupDone ? '' : loreOverviewHtml(); } catch (e) { $('loreBox').innerHTML = ''; } $('toSponsor').textContent = season.setupDone ? 'Save team' : 'Next: sponsor'; 
+    const t = season.team; $('wkTeam').innerHTML = season.setupDone ? '' : setupBar('team'); try { $('loreBox').innerHTML = season.setupDone ? '' : '<details class="mk" id="loreMore"><summary><span>The story so far</span><span class="dim">99 seasons of history · tap to read</span></summary>' + loreOverviewHtml() + '</details>'; } catch (e) { $('loreBox').innerHTML = ''; } $('toSponsor').textContent = season.setupDone ? 'Save team' : 'Next: sponsor'; 
     const sw = (key, list) => '<div class="swatches">' + list.map((c) => '<button class="sw' + (c === t[key] ? ' on' : '') + '" data-' + key + '="' + c + '" style="background:' + c + '" aria-label="' + key + ' ' + c + '"></button>').join('') + '</div>';
     $('teamBox').innerHTML = '<div class="lab">Team name</div><input class="tin" id="teamName" maxlength="22" value="' + (t.name || '').replace(/"/g, '&quot;') + '" placeholder="e.g. Apex Racing" aria-label="Team name"><button class="opt" id="teamRand" style="flex:none;margin-top:6px">&#127922; Random name</button>' +
       '<div class="lab" style="margin-top:8px">Short name <span style="text-transform:none;letter-spacing:0;font-weight:500">· 2 to 3 letters, shown in the timing tower</span></div><input class="tin" id="teamTla" maxlength="3" style="max-width:120px;text-transform:uppercase" value="' + (t.tla || '') + '" aria-label="Short name">' +
@@ -2638,7 +2660,7 @@ details.mk > summary::after { content: '▸'; color: var(--dim); } details.mk[op
     $('newCareerOpt').hidden = !(season && (inProg || fin0 || season.setupDone || (season.team && (season.team.name || '').trim()))); $('newCareerLbl').textContent = 'New career'; delete $('newCareerOpt').dataset.sure;
     if (!skipSettings) renderSettings(); else syncLaps();
     document.querySelectorAll('#trackOpts .opt').forEach((b) => { const t = TRACKS[+b.dataset.i], sm2 = b.querySelector('.trkLaps'); if (sm2) sm2.textContent = clamp(Math.round(pctNow() / 2 / t.km), 2, 60) + ' laps'; });
-    $('menu').firstElementChild.classList.toggle('wide', st === 'race' || st === 'practice' || st === 'quali' || st === 'grid' || SETUP_IDS.includes(st));
+    $('menu').firstElementChild.classList.toggle('wide', st === 'race' || st === 'options' || st === 'practice' || st === 'quali' || st === 'grid' || SETUP_IDS.includes(st));
     if (SETUP_IDS.includes(st) && season) renderSetupStep(st); if (st === 'practice') { $('wkPrac').innerHTML = wkBar('practice'); renderPractice(); }
     if (st === 'quali') {
       $('wkQuali').innerHTML = wkBar('quali');
@@ -2698,7 +2720,7 @@ details.mk > summary::after { content: '▸'; color: var(--dim); } details.mk[op
     const rows = '<tr><td colspan="3" class="lab" style="padding-top:2px">Teams</td></tr>' + trow + '<tr><td colspan="3" class="lab" style="padding-top:10px">Drivers</td></tr>' + standings().map(([n, v], i) => '<tr class="' + (n === 'You' || n === MATE ? 'me' : '') + '"><td>' + (i + 1) + '</td><td>' + carLabel(n) + '</td><td>' + v + '</td></tr>').join('');
     const hd = '<div class="lab">Season ' + season.num + ' · ' + (season.done ? 'final standings' : 'round ' + (season.round + 1) + ' of ' + SCHEDULE.length + ' · ' + TRACKS[SCH()[season.round]].name) + '</div>', tb = '<table class="tbl"><tbody>' + rows + '</tbody></table>', fcs = (season.done || !season.weather ? '' : '<p class="dim" style="margin-top:8px">Forecast for this round: <b>' + WX_NAME[season.weather[season.round].type] + '</b>, safety car chance ' + Math.round(season.weather[season.round].sc * 100) + '%. Forecasts are right about 4 times in 5.</p>'), sps = sponsorBlock(), bts = '<div class="opts" style="margin-top:8px"><button class="opt" id="resetSeason">New career</button></div>', intr = (locked ? '' : '<p class="dim">Everyone starts each season with the same car. Qualifying sets the grid. Your team is set up: use the Garage to change buildings, staff and development, and the yearly budget arrives at the start of every season.</p>');
     const tbl = season.round === 0 && !season.done ? '<details style="margin-top:8px"><summary class="lab" style="cursor:pointer">Standings</summary>' + tb + '</details>' : tb;
-    $('seasonBox').innerHTML = season.round === 0 && !season.done ? hd + eraHtml() + (season.grid ? seasonPreviewHtml() : '') + goalsHtml() + carRating().html + valueHtml() + bts + sps + fcs + tbl + histHtml() : hd + tbl + valueHtml() + eraHtml() + fcs + sps + tmpHtml() + goalsHtml() + carRating().html + bts + histHtml();
+    $('seasonBox').innerHTML = season.round === 0 && !season.done ? hd + eraHtml() + (season.grid ? seasonPreviewHtml() : '') + goalsHtml() + carRating().html + valueHtml() + bts + sps + fcs + tbl + histHtml() : hd + raceReviewHtml() + tbl + valueHtml() + eraHtml() + fcs + sps + tmpHtml() + goalsHtml() + carRating().html + bts + histHtml();
   }
   const bar = (n, max) => '<div class="lvl">' + Array.from({ length: max }, (_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</div>';
   const ratingOf = (r) => r.kind === 'driver' ? eff(r, 'pace') + eff(r, 'cons') + eff(r, 'care') : eff(r, 'level');
