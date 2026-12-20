@@ -35,7 +35,7 @@
   const BAL_WEAR = 0.65, BAL_FUEL = 1.3;      // race balance: tyres wear about a third slower and a tank goes 30% further than before, so a one-stop race is possible and two stops is a choice, not a rule
   const TANK_K = 1.4, WEAR_BASE = 0.41 / LENK * BAL_WEAR, FUEL_BASE = 0.5 / LENK / TANK_K / BAL_FUEL;     // TANK_K: the tank holds 1.4x the laps it used to (same 160 kg), so a full tank lasts about half a race
       // global scale of tyre wear and fuel burn per second (tuned per circuit with wearK and burn)
-  const SLOT_N = 12, SLOT_W = 40, SLOT_GAP = 4, PITCH = SLOT_W + SLOT_GAP, SLOT_H = 28, MY = 3, ENTRY_W = 0, EXIT_W = 0;     // the white line closes the pit lane except at the entry and exit
+  const SLOT_N = 12, SLOT_W = 40, SLOT_GAP = 4, PITCH = SLOT_W + SLOT_GAP, SLOT_H = 28, MY = 3, ENTRY_W = 0, EXIT_W = 0, PIT_IN = 130;     // the white line closes the pit lane except at the entry and exit; the pit entry road leaves the main straight PIT_IN px after the last corner, not on the corner's exit
   const COMP = {
     S: { name: 'Soft', grip: 1.06, wk: 1.45, vmax: 347, col: '#ef476f' },      // like the real thing: each step softer is worth about a second a lap and wears out about half as fast again
     M: { name: 'Medium', grip: 1, wk: 1, vmax: 346, col: '#ffb703' },
@@ -361,6 +361,7 @@
     pts2 = pts2.map((q) => ({ x: q.x + dx, y: Math.abs(q.y) < 0.8 ? dy : q.y + dy }));
     return pts2;
   }
+  const pitRoadLen = (sx0, sx1) => Math.max(60, Math.min(200, Math.floor((sx1 - sx0 - 536 - PIT_IN) / 2) - 8));   // length of the curved entry and exit roads: the pit lane is 536 px and starts PIT_IN px into the straight
   function buildTrack(def) {
     const dense = def.free ? placeFree(def.gen()) : def.gen(), n = dense.length, acc = [0];
     for (let i = 0; i < n; i++) acc.push(acc[i] + Math.hypot(dense[(i + 1) % n].x - dense[i].x, dense[(i + 1) % n].y - dense[i].y));
@@ -385,7 +386,7 @@
     { // wider braking zones: like a real circuit, the run into each heavy-braking corner and its apex are widened (about a third), so cars can go side by side into it
       for (const q of pts) q.w = TW;
       const yS = 490 * WS, sx = pts.filter((q) => Math.abs(q.y - yS) < 0.6).map((q) => q.x), sx0 = sx.length ? Math.min(...sx) : 0, sx1 = sx.length ? Math.max(...sx) : 0;
-      const rl0 = Math.max(60, Math.min(200, Math.floor((sx1 - sx0 - 524) / 2) - 8)), pitA = sx0 - 12 - 60, pitB = sx0 - 12 + rl0 + 548 + rl0 + 80;      // keep the pit entry and exit roads clear
+      const rl0 = pitRoadLen(sx0, sx1), pitA = sx0 + PIT_IN, pitB = sx0 + PIT_IN + rl0 + 548 + rl0 + 80, RAMP = 140;      // keep the pit entry and exit roads clear: a widened corner exit or braking zone narrows back smoothly before the pit entry and widens only after the exit
       const KC = 0.0045, KS = 0.0022, X = 11;
       for (let i = 0; i < N && !def.hard; i++) {      // the hard-to-pass circuits stay narrow
         if (pts[i].k < KC || pts[(i - 1 + N) % N].k >= KC) continue;
@@ -394,7 +395,7 @@
         if ((j - j0) * ds < 400) continue;      // only after a real straight
         let e = 0; while (e < N && pts[(i + e) % N].k >= KC) e++;
         const a = Math.round(300 / ds), b = e + Math.round(80 / ds), rp = Math.round(120 / ds);
-        for (let m = -a - rp; m <= b + rp; m++) { const t = m < -a ? (m + a + rp) / rp : m > b ? (b + rp - m) / rp : 1, q = pts[(i + m + N) % N]; if (Math.abs(q.y - yS) < 0.6 && q.x > pitA && q.x < pitB) continue; q.w = Math.max(q.w, TW + X * (0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1)))); }
+        for (let m = -a - rp; m <= b + rp; m++) { const t = m < -a ? (m + a + rp) / rp : m > b ? (b + rp - m) / rp : 1, q = pts[(i + m + N) % N]; let ext = X * (0.5 - 0.5 * Math.cos(Math.PI * clamp(t, 0, 1))); if (q.y > yS - 160 && q.x > pitA - RAMP - 200 && q.x < pitB + RAMP) { const u = q.x < pitA ? (pitA - q.x) / RAMP : q.x > pitB ? (q.x - pitB) / RAMP : 0; ext = Math.min(ext, X * (0.5 - 0.5 * Math.cos(Math.PI * clamp(u, 0, 1)))); } q.w = Math.max(q.w, TW + ext); }
       }
     }
     racingLine(pts, N, ds, TW - 16, def);
@@ -409,8 +410,8 @@
     const tr = { def, pts, N, ds, total: len, pal: def.pal, mainY, maxK, drs, drsZones };
     { let cn = 0, inC = false, run = 0; for (let i = 0; i < N; i++) { const hot = pts[i].lk > 0.0022; if (hot) { run++; if (!inC && run >= 6) { inC = true; cn++; } } else { run = 0; inC = false; } } tr.corners = cn; }
     const sx = pts.filter((q) => Math.abs(q.y - mainY) < 0.6).map((q) => q.x), sx0 = Math.min(...sx), sx1 = Math.max(...sx);   // extent of the main straight
-    const rl = Math.max(60, Math.min(200, Math.floor((sx1 - sx0 - 524) / 2) - 8));   // length of the curved entry and exit roads: the pit lane is 536 px, so a straight only needs to be about 20% longer than that
-    tr.pitX0 = sx0 - 12 + rl; tr.rl = rl;
+    const rl = pitRoadLen(sx0, sx1);
+    tr.pitX0 = sx0 + PIT_IN + rl; tr.rl = rl;
     const nearest = (x, y) => { let bi = 0, bd = 1e12; for (let i = 0; i < N; i++) { const dd = (pts[i].x - x) ** 2 + (pts[i].y - y) ** 2; if (dd < bd) { bd = dd; bi = i; } } return bi; };
     const finishX = tr.pitX0 + 360 + tr.rl + 60;       // the line sits just after the pit exit
     tr.finishS = pts[nearest(finishX, mainY)].s;
@@ -622,8 +623,15 @@
     g.fillStyle = '#2d323a'; g.fillRect(PIT.x0, PIT.y0, PIT.x1 - PIT.x0, PIT.y1 - PIT.y0);
     const roadPath = (rd) => { g.beginPath(); rd.forEach((q, i) => (i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y))); };
     g.lineJoin = 'round'; g.lineCap = 'butt';
-    for (const rd of [PIT.inRoad, PIT.outRoad]) { roadPath(rd); g.lineWidth = 2 * DRAW_HW + 4; g.strokeStyle = '#fff'; g.stroke(); }          // fences
-    for (const rd of [PIT.inRoad, PIT.outRoad]) { roadPath(rd); g.lineWidth = 2 * DRAW_HW - 1; g.strokeStyle = '#2d323a'; g.stroke(); }       // surface
+    {      // the roads peel off the track edge: each is drawn with a short lead-in that starts inside the track, and only the part beside the track shows, so the mouth tapers instead of ending square
+      const y1 = PIT.y1, L = 100, lead = (a, b, c2, d) => Array.from({ length: 16 }, (_, i) => { const t = i / 15, u = 1 - t; return { x: u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c2[0] + t * t * t * d[0], y: u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c2[1] + t * t * t * d[1] }; });
+      const inD = lead([PIT.xa - L, y1 + DRAW_HW + 2], [PIT.xa - L / 2, y1 + DRAW_HW + 2], [PIT.xa - L / 2, y1 - 1], [PIT.xa, y1 - 1]).concat(PIT.inRoad.slice(1));
+      const outD = PIT.outRoad.concat(lead([PIT.xb, y1 - 1], [PIT.xb + L / 2, y1 - 1], [PIT.xb + L / 2, y1 + DRAW_HW + 2], [PIT.xb + L, y1 + DRAW_HW + 2]).slice(1));
+      g.save(); g.beginPath(); g.rect(PIT.xa - L - 40, PIT.y0 - 60, PIT.xb - PIT.xa + 2 * L + 80, y1 + 1 - (PIT.y0 - 60)); g.clip();
+      for (const rd of [inD, outD]) { roadPath(rd); g.lineWidth = 2 * DRAW_HW + 4; g.strokeStyle = '#fff'; g.stroke(); }          // fences
+      for (const rd of [inD, outD]) { roadPath(rd); g.lineWidth = 2 * DRAW_HW - 1; g.strokeStyle = '#2d323a'; g.stroke(); }       // surface
+      g.restore();
+    }
     { const q = PIT.inRoad[8], r = PIT.inRoad[10], a = Math.atan2(r.y - q.y, r.x - q.x); g.strokeStyle = '#ffb703'; g.lineWidth = 3; g.beginPath(); g.moveTo(q.x - Math.sin(a) * 15, q.y + Math.cos(a) * 15); g.lineTo(q.x + Math.sin(a) * 15, q.y - Math.cos(a) * 15); g.stroke(); }   // handover line
     g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.moveTo(PIT.x0 + ENTRY_W, PIT.y1); g.lineTo(PIT.x1 - EXIT_W, PIT.y1); g.stroke();   // the white line: no crossing
     g.fillStyle = '#12161c'; g.fillRect(PIT.x0 - 4, PIT.y0 - 18, PIT.x1 - PIT.x0 + 8, 20);
