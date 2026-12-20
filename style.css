@@ -437,3 +437,6 @@ details.upd { margin: 4px 0 2px; } details.upd > summary { cursor: pointer; list
 details.mk { margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px 6px; }
 details.mk > summary { cursor: pointer; padding: 10px 0 6px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
 details.mk > summary::after { content: '▸'; color: var(--dim); } details.mk[open] > summary::after { content: '▾'; }
+/* the cost of each driving mode and race order, measured on the circuit, under its button */
+.styleBtns button .mc, .ordBtns button .mc { display: block; font-size: 10.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--dim, #8b95a3); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.phone .styleBtns button .mc, body.phone .ordBtns button .mc { font-size: 9.5px; }
