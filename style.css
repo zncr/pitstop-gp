@@ -406,6 +406,11 @@ body.phone:not(.classic) .card .lab { margin-top: 8px; }
 
 /* fuel and tyres stacked, so how far each will go reads at a glance */
 .hud #cFuel { grid-column: 5 / span 2; grid-row: 1; }
+/* Simple race screen (the default): position, lap, fuel in laps, tyres with the cliff range. Speed, lap times, battery and per-wheel wear only on the Full screen; car health only once the car is damaged. */
+body.simple .hud .full { display: none !important; }
+body.simple:not(.hurt) .hud #cDmg { display: none; }
+body.simple.phone .hud > .cell:not(.wide) { grid-column: span 2; }
+@media (min-width: 721px) { body.simple:not(.phone) .hud > .cell { grid-row: 1; } body.simple:not(.phone) .hud #cFuel, body.simple:not(.phone) .hud #cTyre { grid-column: auto / span 2; grid-row: 1; } body.simple:not(.phone) .hud #cDmg { grid-column: 1 / -1; grid-row: 2; } }
 .hud #cTyre { grid-column: 5 / span 2; grid-row: 2; }
 @media (max-width: 720px) { .hud #cFuel, .hud #cTyre { grid-column: 1 / -1; grid-row: auto; } }
 body.phone .hud #cFuel { grid-column: 1 / -1; order: 1; grid-row: auto; }
@@ -432,3 +437,6 @@ details.upd { margin: 4px 0 2px; } details.upd > summary { cursor: pointer; list
 details.mk { margin-top: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px 6px; }
 details.mk > summary { cursor: pointer; padding: 10px 0 6px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
 details.mk > summary::after { content: '▸'; color: var(--dim); } details.mk[open] > summary::after { content: '▾'; }
+/* the cost of each driving mode and race order, measured on the circuit, under its button */
+.styleBtns button .mc, .ordBtns button .mc { display: block; font-size: 10.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--dim, #8b95a3); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.phone .styleBtns button .mc, body.phone .ordBtns button .mc { font-size: 9.5px; }
