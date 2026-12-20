@@ -20,15 +20,15 @@
   <div class="hud" aria-live="off">
     <div class="cell"><div class="lab"><span>Lap</span><span class="tow" id="hEv"></span></div><div class="val" id="hLap">1<small>/12</small></div></div>
     <div class="cell"><div class="lab">Position</div><div class="val" id="hPos">6<small>/12</small></div><div class="gapl" id="hGap"></div></div>
-    <div class="cell"><div class="lab"><span>Speed</span><span class="tow" id="hTow">SLIPSTREAM</span></div><div class="val" id="hSpd">0<small> km/h</small></div></div>
-    <div class="cell"><div class="lab">Last</div><div class="val" id="hLast">–</div></div>
+    <div class="cell full" id="cSpd"><div class="lab"><span>Speed</span><span class="tow" id="hTow">SLIPSTREAM</span></div><div class="val" id="hSpd">0<small> km/h</small></div></div>
+    <div class="cell full" id="cLast"><div class="lab">Last</div><div class="val" id="hLast">–</div></div>
     <div class="cell wide" id="cFuel"><div class="lab"><span>Fuel</span><span id="hFuel">100%</span></div><div class="meter"><i id="mFuel"></i></div></div>
     <div class="cell wide" id="cTyre"><div class="lab"><span>Tyres <b id="hComp"></b> <span id="hRule" style="color:var(--amber);letter-spacing:.04em"></span></span><span id="hTyre">100%</span></div><div class="meter"><i id="mTyre"></i></div>
       <div class="tbar" id="tBar"><i id="tPos"></i></div>
-      <div class="tyq" id="tyQ" title="Each tyre: front-left, front-right, rear-left, rear-right. % of tread left; the car goes off the cliff when its worst tyre does"></div>
+      <div class="tyq full" id="tyQ" title="Each tyre: front-left, front-right, rear-left, rear-right. % of tread left; the car goes off the cliff when its worst tyre does"></div>
 </div>
-    <div class="cell wide" id="cDmg"><div class="lab"><span>Car health <b id="hWing" style="color:var(--red)"></b></span><span id="hDmg">100%</span></div><div class="meter"><i id="mDmg"></i></div><div class="lab" style="margin-top:6px"><span>Battery <b id="hBoost" style="color:#3ddc97"></b></span><span id="hErs">100%</span></div><div class="meter" style="height:6px;margin-top:4px"><i id="mErs" style="background:#3ddc97"></i></div></div>
-    <div class="cell wide"><div class="lab"><span>Best lap</span><span id="hPen" style="color:var(--red)"></span></div><div class="val" id="hBest">–</div></div>
+    <div class="cell wide" id="cDmg"><div class="lab"><span>Car health <b id="hWing" style="color:var(--red)"></b></span><span id="hDmg">100%</span></div><div class="meter"><i id="mDmg"></i></div><div class="lab full" style="margin-top:6px"><span>Battery <b id="hBoost" style="color:#3ddc97"></b></span><span id="hErs">100%</span></div><div class="meter full" style="height:6px;margin-top:4px"><i id="mErs" style="background:#3ddc97"></i></div></div>
+    <div class="cell wide full" id="cBest"><div class="lab"><span>Best lap</span><span id="hPen" style="color:var(--red)"></span></div><div class="val" id="hBest">–</div></div>
   </div>
 
   <div class="coach" id="coach" hidden><b style="color:var(--amber)">Tip</b><span id="coachTxt"></span><button class="opt" id="coachOk">Got it</button><button class="opt" id="coachOff">Hide tips</button></div>
@@ -281,6 +281,7 @@
       <div class="overlay" id="result" hidden>
         <div class="card">
           <h2 id="rTitle">Finished</h2>
+          <div id="rKey"></div>
           <dl class="stats" id="rStats"></dl>
           <div id="rWhy"></div>
           <div id="rAwards"></div>

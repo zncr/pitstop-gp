@@ -406,6 +406,11 @@ body.phone:not(.classic) .card .lab { margin-top: 8px; }
 
 /* fuel and tyres stacked, so how far each will go reads at a glance */
 .hud #cFuel { grid-column: 5 / span 2; grid-row: 1; }
+/* Simple race screen (the default): position, lap, fuel in laps, tyres with the cliff range. Speed, lap times, battery and per-wheel wear only on the Full screen; car health only once the car is damaged. */
+body.simple .hud .full { display: none !important; }
+body.simple:not(.hurt) .hud #cDmg { display: none; }
+body.simple.phone .hud > .cell:not(.wide) { grid-column: span 2; }
+@media (min-width: 721px) { body.simple:not(.phone) .hud > .cell { grid-row: 1; } body.simple:not(.phone) .hud #cFuel, body.simple:not(.phone) .hud #cTyre { grid-column: auto / span 2; grid-row: 1; } body.simple:not(.phone) .hud #cDmg { grid-column: 1 / -1; grid-row: 2; } }
 .hud #cTyre { grid-column: 5 / span 2; grid-row: 2; }
 @media (max-width: 720px) { .hud #cFuel, .hud #cTyre { grid-column: 1 / -1; grid-row: auto; } }
 body.phone .hud #cFuel { grid-column: 1 / -1; order: 1; grid-row: auto; }
