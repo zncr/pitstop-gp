@@ -110,7 +110,7 @@ body.rv.tab-orders #strat .rvOrd { display: grid !important; }
 }
 .speedbtn[data-x="2"], .speedbtn[data-x="4"] { border-color: var(--amber); color: var(--amber); }
 
-.race { display: grid; grid-template-columns: minmax(0, 1fr) 232px; gap: 12px; align-items: start; }
+.race { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 12px; align-items: start; }
 .stage { position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #12261a; min-width: 0; }
 canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 600; touch-action: none; }
 .gapl { font-size: 11px; color: var(--dim); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
@@ -127,22 +127,24 @@ canvas { display: block; width: 100%; height: auto; aspect-ratio: 960 / 600; tou
 .tower .lab { padding: 0 12px 6px; }
 .tower ol { list-style: none; margin: 0; padding: 0; }
 .tower li {
-  display: grid; grid-template-columns: 18px 6px minmax(0, 1fr) 62px 86px; column-gap: 8px; align-items: center;
+  display: grid; grid-template-columns: 18px 6px minmax(0, 1fr) 46px 84px; column-gap: 6px; align-items: center;
   padding: 4px 12px; font-family: var(--display); font-weight: 600; font-size: 18px; line-height: 1.15;
 }
 .tower li.me { background: rgba(255, 183, 3, .14); color: var(--amber); }
 .tower .sw { width: 6px; height: 16px; border-radius: 1px; }
-.tower .nm small { display: block; font: 500 11px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+.tower .nm { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }      /* a long name is cut short, never drawn over the pit column */
+.tower .nm > b { font-size: 13px; }
+.tower .nm small { overflow: hidden; text-overflow: ellipsis; display: block; font: 500 11px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
 .stratcard { border-top: 1px solid var(--line); margin-top: 6px; padding: 8px 12px 4px; display: grid; gap: 6px; font-size: 13px; color: #c3cad4; line-height: 1.3; }
 .stratcard b { color: var(--fg); font-weight: 600; }
 .stratcard .k { display: block; color: var(--dim); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
 .stratcard .bad { color: var(--red); }
-.tower .gp { font-size: 15px; color: var(--dim); text-align: right; font-variant-numeric: tabular-nums; }
+.tower .gp { white-space: nowrap; font-size: 15px; color: var(--dim); text-align: right; font-variant-numeric: tabular-nums; }
 .tower .gp b { font-weight: inherit; }
 .tower .ps { font: 500 13px var(--body); color: var(--dim); text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tower .ps b { color: var(--fg); font-weight: 600; } .tower li.me .ps b { color: var(--amber); }
 .tower .ps.fresh b, .tower .ps.fresh { color: var(--green, #4ade80); }
-.tower .thd { display: grid; grid-template-columns: minmax(0, 1fr) 62px 86px; column-gap: 8px; }
+.tower .thd { display: grid; grid-template-columns: minmax(0, 1fr) 46px 84px; column-gap: 6px; }
 .tower .thd span:nth-child(2) { text-align: center; } .tower .thd span:nth-child(3) { text-align: right; }
 .tower .gp i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 2px solid; margin-left: 6px; vertical-align: -1px; }
 
