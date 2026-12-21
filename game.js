@@ -35,7 +35,7 @@
   const BAL_WEAR = 0.65, BAL_FUEL = 1.3;      // race balance: tyres wear about a third slower and a tank goes 30% further than before, so a one-stop race is possible and two stops is a choice, not a rule
   const TANK_K = 1.4, WEAR_BASE = 0.41 / LENK * BAL_WEAR, FUEL_BASE = 0.5 / LENK / TANK_K / BAL_FUEL;     // TANK_K: the tank holds 1.4x the laps it used to (same 160 kg), so a full tank lasts about half a race
       // global scale of tyre wear and fuel burn per second (tuned per circuit with wearK and burn)
-  const SLOT_N = 12, SLOT_W = 40, SLOT_GAP = 4, PITCH = SLOT_W + SLOT_GAP, SLOT_H = 28, MY = 3, ENTRY_W = 0, EXIT_W = 0, PIT_IN = 130;     // the white line closes the pit lane except at the entry and exit; the pit entry road leaves the main straight PIT_IN px after the last corner, not on the corner's exit
+  const SLOT_N = 12, SLOT_W = 40, SLOT_GAP = 4, PITCH = SLOT_W + SLOT_GAP, SLOT_H = 28, MY = 3, ENTRY_W = 0, EXIT_W = 0, PIT_IN = 130, PIT_EARLY_IN = 50;     // the white line closes the pit lane except at the entry and exit; the pit entry road leaves the main straight PIT_IN px after the last corner, not on the corner's exit
   const COMP = {
     S: { name: 'Soft', grip: 1.06, wk: 1.45, vmax: 347, col: '#ef476f' },      // like the real thing: each step softer is worth about a second a lap and wears out about half as fast again
     M: { name: 'Medium', grip: 1, wk: 1, vmax: 346, col: '#ffb703' },
@@ -202,6 +202,12 @@
       name: 'Foundry Loop', turns: 17, tank: 5.5, life: { S: 3.4, M: 4.75, H: 9.8 }, km: 2.64, corners: 17, lapT: 52, ot: { avg: 70, pct: 60, runs: 6 }, pit: 6.1, hint: ['engine', 'chassis'], burn: 0.71, lpt: 5.19, wearK: 1.0, blurb: "The shortest home straight in the game and one of the longest back straights. A tight first corner, a twisty climb, then flat out into a heavy-braking hairpin, a chicane and an infield loop.",
       free: true, gen: () => freePts([[975.5,1393.3],[1005.5,1393.3],[1035.5,1393.3],[1065.5,1393.3],[1095.5,1393.3],[1125.5,1393.3],[1155.5,1393.3],[1185.5,1393.3],[1215.5,1393.3],[1245.5,1393.3],[1275.5,1393.3],[1305.5,1393.3],[1335.5,1393.3],[1365.5,1393.3],[1395.5,1393.3],[1425.5,1393.3],[1455.5,1393.3],[1485.5,1393.3],[1515.5,1393.3],[1521.8,1393.0],[1528.0,1392.0],[1534.1,1390.3],[1539.9,1388.1],[1545.5,1385.2],[1550.8,1381.8],[1555.7,1377.9],[1560.1,1373.4],[1564.1,1368.6],[1567.5,1363.3],[1570.3,1357.7],[1572.6,1351.8],[1574.2,1345.8],[1575.2,1339.6],[1575.5,1333.3],[1575.5,1303.3],[1575.5,1273.3],[1575.5,1243.3],[1576.3,1228.9],[1578.7,1214.6],[1582.7,1200.8],[1588.2,1187.4],[1595.1,1174.7],[1603.3,1162.9],[1612.9,1152.1],[1623.6,1142.4],[1635.2,1133.9],[1647.8,1126.8],[1661.1,1121.1],[1689.3,1110.9],[1717.5,1100.6],[1745.6,1090.3],[1773.8,1080.1],[1802.0,1069.8],[1830.2,1059.6],[1842.2,1054.4],[1853.6,1048.0],[1864.3,1040.4],[1874.0,1031.7],[1882.8,1021.9],[1890.4,1011.3],[1896.8,999.9],[1901.9,987.8],[1907.1,975.8],[1913.5,964.4],[1921.1,953.8],[1929.8,944.0],[1939.6,935.3],[1950.2,927.7],[1961.6,921.3],[1973.7,916.1],[2004.2,905.0],[2034.7,893.9],[2065.3,882.8],[2095.8,871.7],[2126.4,860.5],[2156.9,849.4],[2187.4,838.3],[2218.0,827.2],[2232.3,821.1],[2245.8,813.4],[2258.4,804.3],[2269.9,793.8],[2280.1,782.2],[2289.1,769.5],[2296.5,755.8],[2302.4,741.4],[2306.7,726.5],[2309.2,711.2],[2310.1,695.6],[2310.1,665.6],[2310.1,635.6],[2309.6,625.5],[2307.9,615.5],[2305.3,605.8],[2301.6,596.3],[2296.9,587.3],[2291.3,578.9],[2284.8,571.1],[2277.6,564.1],[2269.6,557.8],[2261.6,551.6],[2254.3,544.5],[2247.9,536.7],[2242.3,528.3],[2237.6,519.3],[2233.9,509.9],[2231.2,500.1],[2229.6,490.1],[2229.1,480.0],[2229.1,450.0],[2229.1,420.0],[2228.4,407.5],[2226.4,395.1],[2223.2,382.9],[2218.7,371.2],[2213.0,360.0],[2206.2,349.5],[2198.2,339.7],[2189.4,330.8],[2179.6,322.9],[2169.1,316.1],[2157.9,310.4],[2146.2,305.9],[2134.0,302.6],[2121.6,300.7],[2109.1,300.0],[2078.5,300.0],[2047.9,300.0],[2017.4,300.0],[1986.8,300.0],[1956.2,300.0],[1925.6,300.0],[1895.1,300.0],[1864.5,300.0],[1833.9,300.0],[1803.4,300.0],[1772.8,300.0],[1742.2,300.0],[1711.7,300.0],[1681.1,300.0],[1650.5,300.0],[1619.9,300.0],[1589.4,300.0],[1558.8,300.0],[1528.2,300.0],[1497.7,300.0],[1467.1,300.0],[1436.5,300.0],[1405.9,300.0],[1375.4,300.0],[1344.8,300.0],[1314.2,300.0],[1283.7,300.0],[1253.1,300.0],[1222.5,300.0],[1192.0,300.0],[1161.4,300.0],[1130.8,300.0],[1100.2,300.0],[1069.7,300.0],[1039.1,300.0],[1008.5,300.0],[978.0,300.0],[947.4,300.0],[916.8,300.0],[886.2,300.0],[855.7,300.0],[825.1,300.0],[794.5,300.0],[764.0,300.0],[733.4,300.0],[702.8,300.0],[672.3,300.0],[641.7,300.0],[611.1,300.0],[580.5,300.0],[550.0,300.0],[544.6,300.3],[539.3,301.1],[534.2,302.6],[529.2,304.5],[524.5,307.0],[520.0,310.0],[515.9,313.4],[512.2,317.3],[508.9,321.5],[506.1,326.0],[503.8,330.9],[502.0,335.9],[500.8,341.1],[500.1,346.4],[500.0,351.8],[500.5,357.1],[501.5,362.4],[503.1,367.5],[505.3,372.4],[507.9,377.0],[511.0,381.4],[514.6,385.4],[537.0,407.7],[559.4,430.1],[581.8,452.5],[604.2,474.9],[626.6,497.3],[649.0,519.7],[671.4,542.1],[693.7,564.5],[716.1,586.9],[738.5,609.3],[760.9,631.7],[783.3,654.1],[791.5,663.3],[798.7,673.3],[804.6,684.1],[809.4,695.5],[812.8,707.4],[814.8,719.5],[815.5,731.8],[816.1,741.0],[817.8,750.0],[820.5,758.7],[824.3,767.0],[829.1,774.9],[833.5,781.9],[837.1,789.4],[839.8,797.3],[841.6,805.4],[842.5,813.7],[842.5,822.0],[841.6,830.3],[839.8,838.4],[837.1,846.3],[833.5,853.8],[829.1,860.9],[824.3,868.7],[820.5,877.0],[817.8,885.8],[816.1,894.8],[815.5,903.9],[815.5,933.9],[815.5,963.9],[815.5,993.9],[815.9,1001.2],[817.1,1008.5],[819.0,1015.5],[821.6,1022.4],[824.9,1028.9],[828.9,1035.1],[833.5,1040.7],[838.7,1045.9],[844.4,1050.5],[850.5,1054.5],[857.1,1057.9],[863.9,1060.5],[871.0,1062.4],[878.2,1063.5],[885.5,1063.9],[918.4,1063.9],[951.2,1063.9],[984.1,1063.9],[1017.0,1063.9],[1049.8,1063.9],[1082.7,1063.9],[1115.5,1063.9],[1121.6,1064.2],[1127.6,1065.2],[1133.5,1066.7],[1139.1,1068.9],[1144.5,1071.7],[1149.6,1075.0],[1154.3,1078.8],[1158.6,1083.1],[1162.5,1087.8],[1165.8,1092.9],[1168.5,1098.3],[1170.7,1104.0],[1172.3,1109.9],[1173.2,1115.8],[1173.5,1121.9],[1173.2,1128.0],[1172.3,1134.0],[1170.7,1139.8],[1168.5,1145.5],[1165.8,1150.9],[1162.5,1156.0],[1158.6,1160.7],[1154.3,1165.0],[1149.6,1168.8],[1144.5,1172.1],[1139.1,1174.9],[1133.5,1177.1],[1127.6,1178.6],[1121.6,1179.6],[1115.5,1179.9],[1085.5,1179.9],[1055.5,1179.9],[1025.5,1179.9],[995.5,1179.9],[965.5,1179.9],[958.2,1180.3],[951.0,1181.4],[943.9,1183.3],[937.1,1186.0],[930.5,1189.3],[924.4,1193.3],[918.7,1197.9],[913.5,1203.1],[908.9,1208.8],[904.9,1214.9],[901.6,1221.4],[899.0,1228.3],[897.1,1235.4],[895.9,1242.6],[895.5,1249.9],[895.5,1281.6],[895.5,1313.3],[896.0,1321.6],[897.3,1329.9],[899.4,1338.0],[902.4,1345.8],[906.2,1353.3],[910.8,1360.3],[916.1,1366.8],[922.0,1372.7],[928.5,1378.0],[935.5,1382.6],[943.0,1386.4],[950.8,1389.4],[958.9,1391.5],[967.2,1392.8]]), homeAt: [1245.5, 1393.3], laps: 12, ambient: 0.45,
       pal: { bg: '#1c1f1a', grass: '#33452f', gravel: '#958e74', stripe: 'rgba(255,255,255,.03)' }
+    },
+    {
+      name: 'Millbrook', turns: 10, tank: 5.3, life: { S: 3.27, M: 4.55, H: 9.37 }, km: 2.73, corners: 10, lapT: 50, ot: { avg: 71, pct: 63, runs: 6 }, pit: 2.6, hint: ['engine', 'aero'], burn: 0.71, lpt: 5.05, wearK: 1.0,
+      blurb: "The cheapest pit stop in the game. The pit road leaves before the third-last turn and runs straight down the infield, skipping the last three corners, so a stop costs well under half what it does elsewhere. An extra stop, or a stop under the safety car, is cheap here. Long home and back straights.",
+      free: true, gen: () => freePts([[560.0,1524.9],[590.4,1524.9],[620.9,1524.9],[651.3,1524.9],[681.7,1524.9],[712.2,1524.9],[742.6,1524.9],[773.0,1524.9],[803.5,1524.9],[833.9,1524.9],[864.3,1524.9],[894.8,1524.9],[925.2,1524.9],[955.7,1524.9],[986.1,1524.9],[1016.5,1524.9],[1047.0,1524.9],[1077.4,1524.9],[1107.8,1524.9],[1138.3,1524.9],[1168.7,1524.9],[1199.1,1524.9],[1229.6,1524.9],[1260.0,1524.9],[1290.4,1524.9],[1320.9,1524.9],[1351.3,1524.9],[1381.7,1524.9],[1412.2,1524.9],[1442.6,1524.9],[1473.0,1524.9],[1503.5,1524.9],[1533.9,1524.9],[1564.3,1524.9],[1594.8,1524.9],[1625.2,1524.9],[1655.7,1524.9],[1686.1,1524.9],[1716.5,1524.9],[1747.0,1524.9],[1777.4,1524.9],[1807.8,1524.9],[1838.3,1524.9],[1868.7,1524.9],[1899.1,1524.9],[1929.6,1524.9],[1960.0,1524.9],[1966.8,1524.5],[1973.5,1523.5],[1980.1,1521.7],[1986.4,1519.3],[1992.5,1516.2],[1998.2,1512.5],[2003.5,1508.2],[2008.3,1503.4],[2012.6,1498.1],[2016.3,1492.4],[2019.4,1486.3],[2021.8,1480.0],[2023.6,1473.4],[2024.6,1466.7],[2025.0,1459.9],[2025.0,1428.8],[2025.0,1397.7],[2025.0,1366.5],[2025.0,1335.4],[2025.0,1304.3],[2025.0,1273.2],[2025.0,1242.1],[2025.0,1211.0],[2025.0,1179.9],[2025.9,1163.9],[2028.4,1148.1],[2032.6,1132.7],[2038.4,1117.8],[2045.8,1103.6],[2054.7,1090.3],[2064.9,1078.0],[2076.4,1066.9],[2089.0,1057.0],[2115.6,1038.4],[2142.2,1019.7],[2168.8,1001.1],[2195.5,982.4],[2222.1,963.8],[2248.7,945.2],[2275.3,926.5],[2301.9,907.9],[2314.5,898.0],[2326.0,886.9],[2336.2,874.6],[2345.1,861.3],[2352.5,847.1],[2358.3,832.2],[2362.5,816.8],[2365.1,801.0],[2365.9,785.0],[2365.9,753.3],[2365.9,721.7],[2365.9,690.0],[2365.9,658.3],[2365.9,626.7],[2365.9,595.0],[2365.9,563.3],[2365.9,531.7],[2365.9,500.0],[2365.9,468.3],[2365.9,436.7],[2365.9,405.0],[2365.3,394.0],[2363.6,383.2],[2360.8,372.6],[2356.8,362.3],[2351.8,352.5],[2345.9,343.3],[2338.9,334.7],[2331.2,327.0],[2322.6,320.1],[2313.4,314.1],[2303.6,309.1],[2293.4,305.1],[2282.7,302.3],[2271.9,300.6],[2260.9,300.0],[2229.5,300.0],[2198.0,300.0],[2166.6,300.0],[2135.2,300.0],[2103.8,300.0],[2072.3,300.0],[2040.9,300.0],[2025.8,300.9],[2010.9,303.5],[1996.4,307.8],[1982.6,313.8],[1969.5,321.4],[1957.3,330.4],[1945.2,339.4],[1932.1,347.0],[1918.2,353.0],[1903.8,357.3],[1888.9,359.9],[1873.8,360.8],[1843.5,360.8],[1813.2,360.8],[1783.0,360.8],[1752.7,360.8],[1722.5,360.8],[1692.2,360.8],[1661.9,360.8],[1631.7,360.8],[1601.4,360.8],[1571.1,360.8],[1540.9,360.8],[1510.6,360.8],[1480.3,360.8],[1450.1,360.8],[1419.8,360.8],[1389.5,360.8],[1359.3,360.8],[1329.0,360.8],[1298.7,360.8],[1268.5,360.8],[1238.2,360.8],[1207.9,360.8],[1177.7,360.8],[1147.4,360.8],[1117.1,360.8],[1086.9,360.8],[1056.6,360.8],[1026.3,360.8],[996.1,360.8],[965.8,360.8],[935.5,360.8],[905.3,360.8],[875.0,360.8],[868.7,361.2],[862.5,362.1],[856.5,363.8],[850.6,366.0],[845.0,368.9],[839.7,372.3],[834.9,376.2],[830.4,380.7],[826.5,385.6],[823.0,390.8],[820.2,396.4],[817.9,402.3],[816.3,408.4],[815.3,414.6],[815.0,420.8],[815.0,451.2],[815.0,481.5],[815.0,511.8],[815.0,542.1],[815.0,572.4],[815.0,602.8],[815.0,633.1],[815.0,663.4],[815.0,693.7],[815.0,724.1],[815.0,754.4],[815.0,784.7],[815.0,815.0],[815.0,845.4],[815.0,875.7],[815.0,906.0],[815.0,936.3],[815.0,966.6],[815.0,997.0],[815.0,1027.3],[815.0,1057.6],[815.0,1087.9],[815.0,1118.3],[815.0,1148.6],[815.0,1178.9],[815.0,1209.2],[815.0,1239.6],[815.0,1269.9],[814.6,1277.2],[813.5,1284.4],[811.6,1291.5],[808.9,1298.3],[805.6,1304.9],[801.6,1311.0],[797.0,1316.7],[791.8,1321.9],[786.1,1326.5],[780.0,1330.5],[773.5,1333.8],[766.6,1336.4],[759.6,1338.3],[752.3,1339.5],[745.0,1339.9],[715.0,1339.9],[685.0,1339.9],[655.0,1339.9],[625.0,1339.9],[595.0,1339.9],[565.0,1339.9],[558.2,1340.2],[551.5,1341.3],[544.9,1343.1],[538.6,1345.5],[532.5,1348.6],[526.8,1352.3],[521.5,1356.6],[516.7,1361.4],[512.4,1366.7],[508.7,1372.4],[505.6,1378.4],[503.2,1384.8],[501.4,1391.4],[500.4,1398.1],[500.0,1404.9],[500.0,1434.9],[500.0,1464.9],[500.3,1471.1],[501.3,1477.4],[502.9,1483.4],[505.2,1489.3],[508.0,1494.9],[511.5,1500.1],[515.4,1505.0],[519.9,1509.5],[524.7,1513.4],[530.0,1516.8],[535.6,1519.7],[541.5,1521.9],[547.5,1523.6],[553.7,1524.5]]), homeAt: [1260.0, 1524.9], pitEarly: 1247, pitJoin: 550, laps: 12, ambient: 0.45,
+      pal: { bg: '#1a1e22', grass: '#2f4a3a', gravel: '#9a9278', stripe: 'rgba(255,255,255,.03)' }
     }
   ];
   const NBASE = TRACKS.length, RND_I = NBASE;      // the hand-made circuits; a generated circuit, when there is one, sits after them and never enters a season
@@ -457,7 +463,7 @@
     { // wider braking zones: like a real circuit, the run into each heavy-braking corner and its apex are widened (about a third), so cars can go side by side into it
       for (const q of pts) q.w = TW;
       const yS = 490 * WS, sx = pts.filter((q) => Math.abs(q.y - yS) < 0.6).map((q) => q.x), sx0 = sx.length ? Math.min(...sx) : 0, sx1 = sx.length ? Math.max(...sx) : 0;
-      const rl0 = pitRoadLen(sx0, sx1), pitA = sx0 + PIT_IN, pitB = sx0 + PIT_IN + rl0 + 548 + rl0 + 80, RAMP = 140;      // keep the pit entry and exit roads clear: a widened corner exit or braking zone narrows back smoothly before the pit entry and widens only after the exit
+      const rl0 = pitRoadLen(sx0, sx1), pitA = def.pitEarly ? sx0 - 320 : sx0 + PIT_IN, pitB = def.pitEarly ? sx1 : sx0 + PIT_IN + rl0 + 548 + rl0 + 80, RAMP = 140;      // keep the pit entry and exit roads clear: a widened corner exit or braking zone narrows back smoothly before the pit entry and widens only after the exit
       const KC = 0.0045, KS = 0.0022, X = 11;
       for (let i = 0; i < N && !def.hard; i++) {      // the hard-to-pass circuits stay narrow
         if (pts[i].k < KC || pts[(i - 1 + N) % N].k >= KC) continue;
@@ -484,9 +490,15 @@
     const rl = pitRoadLen(sx0, sx1);
     tr.pitX0 = sx0 + PIT_IN + rl; tr.rl = rl;
     const nearest = (x, y) => { let bi = 0, bd = 1e12; for (let i = 0; i < N; i++) { const dd = (pts[i].x - x) ** 2 + (pts[i].y - y) ** 2; if (dd < bd) { bd = dd; bi = i; } } return bi; };
+    if (def.pitEarly) {      // the pit road leaves the inside of the last corner before the corner, so the lane can start right at the corner exit
+      const iS = nearest(sx0, mainY), iE = (iS - Math.round(def.pitEarly / ds) + N) % N;
+      const e = pts[iE], ex = e.x - e.nx * ((e.w || TW) - 2);
+      tr.early = { i: iE }; tr.pitX0 = Math.max(sx0 + PIT_EARLY_IN, ex + (def.pitJoin || 240)); tr.entryS = pts[iE].s;      // the lane starts past the point where the road comes down
+    }
     const finishX = tr.pitX0 + 360 + tr.rl + 60;       // the line sits just after the pit exit
     tr.finishS = pts[nearest(finishX, mainY)].s;
-    tr.entryS = pts[nearest(tr.pitX0 - tr.rl, mainY)].s;
+    if (!def.pitEarly) tr.entryS = pts[nearest(tr.pitX0 - tr.rl, mainY)].s;
+    tr.exitS = pts[nearest(tr.pitX0 + 6 + SLOT_N * PITCH - SLOT_GAP + 6 + tr.rl, mainY)].s;
     tr.trapS = pts[nearest(finishX - 350, mainY)].s;
     {                                                  // map for the corner of the screen
       const bx0 = Math.min(...pts.map((q) => q.x)), bx1 = Math.max(...pts.map((q) => q.x)), by0 = Math.min(...pts.map((q) => q.y)), by1 = Math.max(...pts.map((q) => q.y));
@@ -558,7 +570,7 @@
   // the entry and exit roads are curved bands (S-bends) between the track edge and the pit lane
   const ROAD_HW = 18, DRAW_HW = 13, ROAD_N = 40, RD = { kind: 0, t: 0 };     // cars may overlap the fences a little before they count as leaving the road
   function roadAt(x, y) {
-    if (x < PIT.xa - ROAD_HW || x > PIT.xb + ROAD_HW || y < PIT.ylt - ROAD_HW || y > PIT.y1 + ROAD_HW) return null;
+    if (x < PIT.xa - ROAD_HW || x > PIT.xb + ROAD_HW || y < PIT.ry0 - ROAD_HW || y > PIT.y1 + ROAD_HW) return null;
     for (let k = 0; k < 2; k++) {
       if (k ? x < PIT.x1 - 2 : x > PIT.x0 + 2) continue;      // each road ends where the lane begins
       const pts = k ? PIT.outRoad : PIT.inRoad; let bi = -1, bd = ROAD_HW * ROAD_HW;
@@ -568,7 +580,8 @@
     return null;
   }
   function nearestIdx(pts, x, y) { let bi = 0, bd = 1e12; for (let i = 0; i < pts.length; i++) { const dx = x - pts[i].x, dy = y - pts[i].y, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; bi = i; } } return bi; }
-  const nearPit = (x, y) => x >= PIT.xa - 10 && x <= PIT.xb + 10 && y >= PIT.y0 - 50 && y <= PIT.y1;   // keeps the wall from throwing a car across the infield
+  const nearInRoad = (x, y, m) => { if (!TR.early || x < PIT.xa - m || x > PIT.x0 + m || y < PIT.ry0 - m || y > PIT.y1 + m) return false; for (const q of PIT.inRoad) if ((q.x - x) ** 2 + (q.y - y) ** 2 < m * m) return true; return false; };      // an early pit road across the infield
+  const nearPit = (x, y) => (x >= PIT.xa - 10 && x <= PIT.xb + 10 && y >= PIT.y0 - 50 && y <= PIT.y1) || nearInRoad(x, y, ROAD_HW + 14);   // keeps the wall from throwing a car across the infield
   const inPit = (x, y) => (x >= PIT.x0 && x <= PIT.x1 && y >= PIT.y0 && y <= PIT.y1) || roadAt(x, y) !== null;
   const slotCx = (i) => SLOT_X0 + i * PITCH + SLOT_W / 2;
   const slotCy = () => SLOT_Y0 + SLOT_H / 2;
@@ -598,7 +611,7 @@
     const path = () => { g.beginPath(); P.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.closePath(); };
     path(); g.lineWidth = 2 * (TW + 190); g.strokeStyle = shade(pal.grass, 0.92); g.globalAlpha = 0.55; g.stroke();      // a mown band around the circuit
     path(); g.lineWidth = 2 * (TW + 90); g.strokeStyle = shade(pal.grass, 1.1); g.globalAlpha = 0.5; g.stroke(); g.globalAlpha = 1;
-    const my = TR.mainY, px0 = PIT.xa - 40, px1 = PIT.xb + 40, ok = (x, y, m) => x > 40 && x < WW - 40 && y > 40 && y < WH - 40 && dist(x, y) > TW + WALL + m && !(x > px0 && x < px1 && y > my - 330 && y < my + 40);
+    const my = TR.mainY, px0 = PIT.xa - 40, px1 = PIT.xb + 40, ok = (x, y, m) => x > 40 && x < WW - 40 && y > 40 && y < WH - 40 && dist(x, y) > TW + WALL + m && !(x > px0 && x < px1 && y > my - 330 && y < my + 40) && !nearInRoad(x, y, 70);
     const water = (cx, cy, rx, ry, col) => { g.save(); g.translate(cx, cy); g.beginPath(); for (let a = 0; a <= TAU + 0.1; a += 0.15) { const w = 1 + 0.1 * Math.sin(a * 3 + cx) + 0.06 * Math.sin(a * 5); g.lineTo(Math.cos(a) * rx * w, Math.sin(a) * ry * w); } g.closePath(); g.fillStyle = shade(col, 0.55); g.fill(); g.lineWidth = 14; g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke(); g.scale(0.82, 0.82); g.fillStyle = col; g.fill(); g.restore(); };
     let wat = null;
     if (kind === 'lake' || kind === 'sea') {               // the biggest open spot becomes water
@@ -667,7 +680,7 @@
       g.beginPath(); let open = false;
       for (const p of P) {
         const x = p.x + p.nx * sgn * ((p.w || TW) + 23), y = p.y + p.ny * sgn * ((p.w || TW) + 23);
-        if (nearPit(x, y)) { open = false; continue; }
+        if (nearPit(x, y) || nearInRoad(x, y, DRAW_HW + 12)) { open = false; continue; }
         if (!open) { g.moveTo(x, y); open = true; } else g.lineTo(x, y);
       }
       g.lineWidth = 8; g.setLineDash([18, 18]); g.lineDashOffset = pass ? 18 : 0; g.strokeStyle = pass ? '#c1121f' : '#d9dee6'; g.stroke();
@@ -679,6 +692,11 @@
       g.fillStyle = Math.floor(acc / 14) % 2 ? '#c1121f' : '#d9dee6';
       for (const sg of [1, -1]) { g.beginPath(); g.moveTo(p.x + p.nx * sg * wa, p.y + p.ny * sg * wa); g.lineTo(q.x + q.nx * sg * wb, q.y + q.ny * sg * wb); g.lineTo(q.x + q.nx * sg * (wb + 6), q.y + q.ny * sg * (wb + 6)); g.lineTo(p.x + p.nx * sg * (wa + 6), p.y + p.ny * sg * (wa + 6)); g.closePath(); g.fill(); }
     } }
+    if (TR.early) {      // the early pit road, drawn under the track surface so its mouth tapers off the inside edge
+      const e = P[TR.early.i], lead = []; for (let k = 8; k >= 1; k--) { const q = P[(TR.early.i - k * 3 + P.length) % P.length], o = (q.w || TW) - DRAW_HW - 4 + (8 - k) * 1.2; lead.push({ x: q.x - q.nx * o, y: q.y - q.ny * o }); }
+      const rd = lead.concat(PIT.inRoad); g.lineJoin = 'round';
+      g.beginPath(); rd.forEach((q, i) => (i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y))); g.lineWidth = 2 * DRAW_HW + 4; g.strokeStyle = '#fff'; g.stroke(); g.lineWidth = 2 * DRAW_HW - 1; g.strokeStyle = '#2d323a'; g.stroke();
+    }
     band(0); g.fillStyle = '#3a3f48'; g.fill('evenodd');
     paintKerbs(g, P);
     path(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.22)'; g.setLineDash([22, 26]); g.stroke(); g.setLineDash([]);
@@ -699,12 +717,13 @@
       const inD = lead([PIT.xa - L, y1 + DRAW_HW + 2], [PIT.xa - L / 2, y1 + DRAW_HW + 2], [PIT.xa - L / 2, y1 - 1], [PIT.xa, y1 - 1]).concat(PIT.inRoad.slice(1));
       const outD = PIT.outRoad.concat(lead([PIT.xb, y1 - 1], [PIT.xb + L / 2, y1 - 1], [PIT.xb + L / 2, y1 + DRAW_HW + 2], [PIT.xb + L, y1 + DRAW_HW + 2]).slice(1));
       g.save(); g.beginPath(); g.rect(PIT.xa - L - 40, PIT.y0 - 60, PIT.xb - PIT.xa + 2 * L + 80, y1 + 1 - (PIT.y0 - 60)); g.clip();
-      for (const rd of [inD, outD]) { roadPath(rd); g.lineWidth = 2 * DRAW_HW + 4; g.strokeStyle = '#fff'; g.stroke(); }          // fences
-      for (const rd of [inD, outD]) { roadPath(rd); g.lineWidth = 2 * DRAW_HW - 1; g.strokeStyle = '#2d323a'; g.stroke(); }       // surface
+      const rds = TR.early ? [outD] : [inD, outD];
+      for (const rd of rds) { roadPath(rd); g.lineWidth = 2 * DRAW_HW + 4; g.strokeStyle = '#fff'; g.stroke(); }          // fences
+      for (const rd of rds) { roadPath(rd); g.lineWidth = 2 * DRAW_HW - 1; g.strokeStyle = '#2d323a'; g.stroke(); }       // surface
       g.restore();
     }
     { const q = PIT.inRoad[8], r = PIT.inRoad[10], a = Math.atan2(r.y - q.y, r.x - q.x); g.strokeStyle = '#ffb703'; g.lineWidth = 3; g.beginPath(); g.moveTo(q.x - Math.sin(a) * 15, q.y + Math.cos(a) * 15); g.lineTo(q.x + Math.sin(a) * 15, q.y - Math.cos(a) * 15); g.stroke(); }   // handover line
-    g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.moveTo(PIT.x0 + ENTRY_W, PIT.y1); g.lineTo(PIT.x1 - EXIT_W, PIT.y1); g.stroke();   // the white line: no crossing
+    g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.moveTo(TR.early ? (PIT.inRoad.find((q) => q.y > PIT.y1 - 34) || PIT.inRoad[ROAD_N - 1]).x : PIT.x0 + ENTRY_W, PIT.y1); g.lineTo(PIT.x1 - EXIT_W, PIT.y1); g.stroke();   // the white line: no crossing
     g.fillStyle = '#12161c'; g.fillRect(PIT.x0 - 4, PIT.y0 - 18, PIT.x1 - PIT.x0 + 8, 20);
     for (let i = 0; i < SLOT_N; i++) {
       const x = SLOT_X0 + i * PITCH;
@@ -714,7 +733,7 @@
     }
     g.font = lab; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.55)';
     g.fillText('PIT LANE  ·  LIMITER ' + Math.round(PIT_LIMIT * 0.9) + ' KM/H', (PIT.x0 + PIT.x1) / 2, PIT.y1 - 5);
-    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText('PIT ENTRY  ▸', (PIT.xa + PIT.x0) / 2, PIT.y1 + 20); g.fillText('▸  PIT EXIT', (PIT.x1 + PIT.xb) / 2, PIT.y1 + 20);
+    g.fillStyle = 'rgba(255,255,255,.55)'; if (TR.early) { const q = PIT.inRoad[Math.floor(ROAD_N / 2)]; g.fillText('PIT ENTRY', q.x + 46, q.y - 6); } else g.fillText('PIT ENTRY  ▸', (PIT.xa + PIT.x0) / 2, PIT.y1 + 20); g.fillText('▸  PIT EXIT', (PIT.x1 + PIT.xb) / 2, PIT.y1 + 20);
 
     // start / finish across the track
     const fp = posAt(TR.finishS, 0), fa = headAt(TR.finishS), n = 8, sq = (2 * TW) / n;
@@ -763,6 +782,12 @@
       const bez = (a, b, c2, d) => Array.from({ length: ROAD_N }, (_, i) => { const t = i / (ROAD_N - 1), u = 1 - t; return { x: u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c2[0] + t * t * t * d[0], y: u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c2[1] + t * t * t * d[1] }; });
       const rl = TR.rl, cyl = (PIT.ylt + PIT.y1) / 2;
       PIT.inRoad = bez([PIT.xa, y1 - 1], [PIT.xa + 0.45 * rl, y1 - 1], [PIT.x0 - 0.45 * rl, cyl], [PIT.x0, cyl]);
+      PIT.ry0 = PIT.ylt;
+      if (TR.early) {      // from the inside edge before the last corner, across the infield to the lane
+        const e = TR.pts[TR.early.i], w = (e.w || TW) - 2, ex = e.x - e.nx * w, ey = e.y - e.ny * w, k1 = 0.6 * Math.abs(cyl - ey), k2 = 0.6 * Math.abs(PIT.x0 - ex);
+        PIT.inRoad = bez([ex, ey], [ex + e.tx * k1, ey + e.ty * k1], [PIT.x0 - k2, cyl], [PIT.x0, cyl]);
+        PIT.xa = Math.min(...PIT.inRoad.map((q) => q.x)); PIT.ry0 = Math.min(...PIT.inRoad.map((q) => q.y));
+      }
       PIT.outRoad = bez([PIT.x1, cyl], [PIT.x1 + 0.45 * rl, cyl], [PIT.xb - 0.45 * rl, y1 - 1], [PIT.xb, y1 - 1]);
     }
     SLOT_X0 = PIT.x0 + 6; SLOT_Y0 = PIT.y0 + 6; LANE_Y = PIT.y1 - 13;
@@ -2638,7 +2663,7 @@
     }
     if (c.callPit && !c.finished && entryDist(c) < 300) off = -(TW - 11);       // pit side of the track
     if (raceT < 8 + 10 * WXK && !c.callPit) { const k = clamp((raceT - 8) / (10 * WXK), 0, 1); off = c.base * (1 - k) + off * k; }      // the start: hold the grid file, then spread onto the line gradually
-    if (!c.callPit) { const r0 = ((c.s - (TR.entryS - 80)) % TOTAL + TOTAL) % TOTAL; if (r0 < TR.rl * 1.05 + 80 || (r0 > TR.rl + 520 && r0 < 2 * TR.rl * 1.05 + 600)) off = Math.max(off, -(TW - 28)); }      // keep clear of the pit entry and exit mouths unless coming in (the lane itself is behind the white line)      // keep clear of the pit road mouths unless coming in
+    if (!c.callPit) { const r0 = ((c.s - (TR.entryS - 80)) % TOTAL + TOTAL) % TOTAL, r1 = ((c.s - (TR.exitS - TR.rl * 1.1 - 60)) % TOTAL + TOTAL) % TOTAL; if (TR.early ? r0 < 150 || r1 < TR.rl * 1.1 + 140 : r0 < TR.rl * 1.05 + 80 || (r0 > TR.rl + 520 && r0 < 2 * TR.rl * 1.05 + 600)) off = Math.max(off, -(TW - 28)); }      // keep clear of the pit entry and exit mouths unless coming in (the lane itself is behind the white line)      // keep clear of the pit road mouths unless coming in
     // Racing room has the last word: whatever line the driver wanted (a covering move, a held line, a blue flag, a mistake), it may not take a car's width away
     // from a car that is already alongside. A driver weighs the damage risk too: with a damaged car or a broken wing they back out of a side-by-side fight.
     let roomLo = -1e9, roomHi = 1e9;
@@ -3039,7 +3064,7 @@
         if (c.phase === 0) {      // follow the curved entry road
           const rd = PIT.inRoad, ti = Math.min(rd.length - 1, nearestIdx(rd, c.x, c.y) + 8), tp = rd[ti];
           if ((ti >= rd.length - 1 && Math.hypot(c.x - tp.x, c.y - tp.y) < 26) || c.x > PIT.x0 - 6) c.phase = 1;
-          return goTo(c, tp.x, tp.y, 120);
+          return goTo(c, tp.x, tp.y, TR.early && ti < rd.length * 0.75 ? TR.def.pitRoadV || 120 : 120);      // an early pit road is taken at speed until the limiter line near the lane
         }
         const twin = cars.find((o) => o !== c && o.slot === c.slot && !o.retired && (o.mode === 'stop' || (o.mode === 'in' && o.phase === 1 && o.x > c.x)));      // your two cars share one box: the second waits its turn
         if (twin && c.x > bx - 140) { c.pStuck = 0; c.modeT = Math.min(c.modeT, 4); c.stacked = true; if (c.x > bx - 70) c.stackT = (c.stackT || 0) + h; if (c.x > bx - 64) { c.vx = c.vy = 0; c.y = LANE_Y; return null; } return goTo(c, bx - 60, LANE_Y, 40); }
@@ -3362,7 +3387,7 @@
 
     // walls on both sides, open along the pit complex
     l = locate(c.x, c.y);
-    if (c.mode !== 'track' && c.x > PIT.xa - 10 && c.x < PIT.xb + 10) c.y = Math.max(c.y, PIT.y0 + 8);     // cars in the pit routine stay inside the complex
+    if (c.mode !== 'track' && c.x > PIT.xa - 10 && c.x < PIT.xb + 10 && !(TR.early && c.mode === 'in' && c.phase === 0)) c.y = Math.max(c.y, PIT.y0 + 8);     // cars in the pit routine stay inside the complex
     if (Math.abs(l.d) > twAt(l.s) + 20 && !nearPit(c.x, c.y)) {
       const p = TR.pts[l.i], sg = l.d > 0 ? 1 : -1, sl = l.s - p.s, wl = twAt(l.s) + 20;
       c.x = p.x + p.tx * sl + p.nx * sg * (wl - 1); c.y = p.y + p.ty * sl + p.ny * sg * (wl - 1);
