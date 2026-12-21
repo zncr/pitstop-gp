@@ -2,9 +2,9 @@
   const $ = (id) => document.getElementById(id);
   const cvs = $('c'), ctx = cvs.getContext('2d');
   let VW = 960, VH = 600;
-  const SET = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('pitstopgp.prefs') || '{}') || {}; } catch (e) {} return Object.assign({ zoom: 1.25, text: 1, cb: false, low: false, autoPause: true, coach: true, decide: true }, o); })();      // player preferences, kept on this device
+  const SET = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem('pitstopgp.prefs') || '{}') || {}; } catch (e) {} if (!o.zv) { if (!(o.zoom < 1.2 || o.zoom > 1.3)) delete o.zoom; o.zv = 2; } return Object.assign({ zoom: 0.7, text: 1, cb: false, low: false, autoPause: true, coach: true, decide: true }, o); })();      // player preferences, kept on this device
   const savePrefs = () => { try { localStorage.setItem('pitstopgp.prefs', JSON.stringify(SET)); } catch (e) {} };
-  const BVW = 960, BVH = 600; let ZOOM = SET.zoom;      // the world is drawn 25% larger than its logical size so the cars read clearly; the HUD is not scaled
+  const BVW = 960, BVH = 600; let ZOOM = SET.zoom;      // how close the race camera is (0.7 by default, so more of the bigger circuits is in view); the HUD is not scaled
   const camW = () => VW / ZOOM, camH = () => VH / ZOOM;
   let dpr = SET.low ? 1 : Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);      // phones draw at 1.5x: sharp enough on a small screen, far fewer pixels to fill      // low-power mode draws at one pixel per CSS pixel
   cvs.width = VW * dpr; cvs.height = VH * dpr;
@@ -19,6 +19,7 @@
     document.body.classList.toggle('phone', phone); document.body.classList.toggle('land', land); placeBox();
     let w = BVW, h = BVH;
     if (phone) { const r = cvs.getBoundingClientRect(); h = land ? 330 : 420; w = land && r.height > 50 ? Math.round(h * r.width / r.height) : 500; }
+    else if (innerWidth > 900) { const r = cvs.getBoundingClientRect(); if (r.width > 50 && r.height > 50) w = Math.round(h * clamp(r.width / r.height, 1.2, 2.8)); }      // on a desktop the race view fills its box, so no bars at the sides
     if (w !== VW || h !== VH) { VW = w; VH = h; cvs.width = VW * dpr; cvs.height = VH * dpr; cvs.style.aspectRatio = land ? 'auto' : VW + ' / ' + VH; if (typeof camSnap !== 'undefined') camSnap = true; }
   }
   const TSC = 1.9, WXK = TSC / 1.3, WS = 3.2 * TSC, RK = 1.7 * TSC, RS0 = Math.min(dpr, 1.25) / TSC; let WW = BVW * WS, WH = BVH * WS, RS = RS0;      // each circuit has its own map size (set in applyTrack); a very big map is drawn at a little less detail to save memory
@@ -4359,13 +4360,14 @@
     ctx.restore();
   }
   function txt(s, x, y, size, color, align, weight) {
+    if (wZ < 1) size = Math.round(size * Math.pow(1 / wZ, 0.6));
     ctx.font = (weight || 700) + ' ' + size + 'px "Barlow Condensed", "Arial Narrow", sans-serif';
     ctx.textAlign = align || 'center'; ctx.fillStyle = color;
     const w = ctx.measureText(s).width, room = VW - 16; if (w > room && (align || 'center') === 'center') { ctx.font = (weight || 700) + ' ' + Math.max(11, Math.floor(size * room / w)) + 'px "Barlow Condensed", "Arial Narrow", sans-serif'; }
     if (txtOri) { ctx.save(); ctx.translate(x, y); ctx.transform(ORI.a, ORI.c, ORI.b, ORI.d, 0, 0); if (ORI.a < 0) ctx.textAlign = ctx.textAlign === 'left' ? 'right' : ctx.textAlign === 'right' ? 'left' : ctx.textAlign; ctx.fillText(s, 0, 0); ctx.restore(); }      // text in the world is turned back upright
     else ctx.fillText(s, x, y);
   }
-  let txtOri = false;
+  let txtOri = false, wZ = 1;      // wZ: the zoom of the world being drawn (1 for the HUD)
   function upright(x, y, fn) { const t = txtOri; ctx.save(); ctx.translate(x, y); if (t) ctx.transform(ORI.a, ORI.c, ORI.b, ORI.d, 0, 0); txtOri = false; fn(); txtOri = t; ctx.restore(); }      // a label in the world, drawn level on screen
   function panel(x, y, w, h) { ctx.fillStyle = 'rgba(10,13,18,.85)'; ctx.beginPath(); ctx.roundRect(x, y, w, h, 6); ctx.fill(); }
 
@@ -4439,7 +4441,7 @@
     const cx0 = Math.round(cam.x), cy0 = Math.round(cam.y);
     if (rubDirty && (!paintRubber.t || performance.now() - paintRubber.t > 1000)) paintRubber();
     if (WW < vw || WH < vh) { ctx.fillStyle = TR.pal.bg; ctx.fillRect(0, 0, VW, VH); }
-    ctx.save(); ctx.translate(VW / 2, VH / 2); if (!ORI.id) { ctx.transform(ORI.a, ORI.b, ORI.c, ORI.d, 0, 0); txtOri = true; } ctx.scale(ZOOM, ZOOM); ctx.translate(-(cx0 + vw / 2), -(cy0 + vh / 2));      // the map may be shown turned or mirrored
+    ctx.save(); ctx.translate(VW / 2, VH / 2); if (!ORI.id) { ctx.transform(ORI.a, ORI.b, ORI.c, ORI.d, 0, 0); txtOri = true; } ctx.scale(ZOOM, ZOOM); wZ = ZOOM; ctx.translate(-(cx0 + vw / 2), -(cy0 + vh / 2));      // the map may be shown turned or mirrored
     { const sx = Math.max(0, cx0), sy = Math.max(0, cy0), ex = Math.min(WW, cx0 + vw), ey = Math.min(WH, cy0 + vh); ctx.drawImage(trackC, sx * RS, sy * RS, (ex - sx) * RS, (ey - sy) * RS, sx, sy, ex - sx, ey - sy); }
     if (window.__dpf) window.__dpf.m.push(['blit', performance.now()]);
     if (me) {
@@ -4499,7 +4501,7 @@
       ctx.fillStyle = '#ffd60a'; ctx.beginPath(); ctx.moveTo(y.x, y.y - 30); ctx.lineTo(y.x + 11, y.y - 12); ctx.lineTo(y.x - 11, y.y - 12); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = 'rgba(255,214,10,' + (0.3 + 0.3 * Math.sin(now / 150)) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(y.x, y.y, 24, 0, TAU); ctx.stroke();
     }
-    ctx.restore(); txtOri = false;
+    ctx.restore(); txtOri = false; wZ = 1;
     drawEvents(now);
     if (window.__dpf) window.__dpf.m.push(['restore', performance.now()]);
     drawMini();
@@ -4893,7 +4895,7 @@
     document.getElementById('rvSet').addEventListener('click', () => document.getElementById('setBtn').click());
   }
   function applyPrefs() {
-    ZOOM = clamp(+SET.zoom || 1.25, 1, 1.6); document.documentElement.style.setProperty('--ui', String(SET.text || 1)); document.body.classList.toggle('cb', !!SET.cb); document.body.classList.toggle('classic', !!SET.classic); document.body.classList.toggle('simple', SET.hud !== 'full');
+    ZOOM = clamp(+SET.zoom || 0.7, 0.5, 1.6); document.documentElement.style.setProperty('--ui', String(SET.text || 1)); document.body.classList.toggle('cb', !!SET.cb); document.body.classList.toggle('classic', !!SET.classic); document.body.classList.toggle('simple', SET.hud !== 'full');
     Object.keys(COMP).forEach((k) => { COMP[k].col = SET.cb ? COMP_CB[k] : COMP_COL0[k]; });
     document.querySelectorAll('#compBtns button').forEach((b) => { if (COMP[b.dataset.c]) b.style.color = COMP[b.dataset.c].col; });
     camSnap = true;
@@ -4912,7 +4914,7 @@
     const row = (t, d, ctl) => '<div class="setrow"><div><b>' + t + '</b>' + (d ? '<div class="dim" style="font-size:12px;margin:2px 0 0">' + d + '</div>' : '') + '</div>' + ctl + '</div>', tgl = (k, on) => '<button class="opt" data-set="' + k + '" aria-pressed="' + on + '" style="flex:none">' + (on ? 'On' : 'Off') + '</button>';
     const slots = [1, 2, 3].map((n) => { const d = readSlot(n); return '<div class="slot"><b>Slot ' + n + '</b><span class="sl dim">' + (d ? d.label : 'empty') + '</span><button class="opt" data-set="slotsave" data-n="' + n + '">Save here</button>' + (d ? '<button class="opt" data-set="slotload" data-n="' + n + '">Load</button><button class="opt" data-set="slotdel" data-n="' + n + '">Delete</button>' : '') + '</div>'; }).join('');
     $('setBody').innerHTML = row('Sound', '', tgl('sound', !AU.muted)) + row('Pause when you switch away', 'The race pauses itself if you leave the tab or the app.', tgl('autopause', !!SET.autoPause)) +
-      row('Circuit zoom', 'How large the cars and track are drawn.', '<input type="range" id="setZoom" min="1" max="1.6" step="0.05" value="' + SET.zoom + '" style="flex:1 1 160px;max-width:240px" aria-label="Circuit zoom"><span class="dim" id="setZoomV">' + (+SET.zoom).toFixed(2) + '×</span>') +
+      row('Circuit zoom', 'How large the cars and track are drawn.', '<input type="range" id="setZoom" min="0.5" max="1.6" step="0.05" value="' + SET.zoom + '" style="flex:1 1 160px;max-width:240px" aria-label="Circuit zoom"><span class="dim" id="setZoomV">' + (+SET.zoom).toFixed(2) + '×</span>') +
       row('Text size', 'Menus, cards and controls.', '<div class="opts">' + [[0.9, 'Small'], [1, 'Normal'], [1.15, 'Large'], [1.3, 'Largest']].map(([v, t]) => '<button class="opt" data-set="text" data-v="' + v + '" aria-pressed="' + (+SET.text === v) + '" style="flex:none">' + t + '</button>').join('') + '</div>') +
       row('Decision moments', 'The race pauses for the big calls: rain on the way, a safety car, being stuck behind a slower car. Only when the car drives itself.', tgl('decide', !!SET.decide)) +
       row('How to play', 'The rules, the controls and the glossary.', '<button class="opt" data-set="help" style="flex:none">Open</button>') +
@@ -5606,7 +5608,7 @@
   selectTrack(0); syncMenu();
   syncTower();
   requestAnimationFrame(frame);
-  setView(); addEventListener('resize', () => { setView(); setTimeout(setView, 250); }); addEventListener('orientationchange', () => setTimeout(setView, 300)); setTimeout(setView, 100);
+  setView(); if (window.ResizeObserver) new ResizeObserver(() => setView()).observe(cvs); addEventListener('resize', () => { setView(); setTimeout(setView, 250); }); addEventListener('orientationchange', () => setTimeout(setView, 300)); setTimeout(setView, 100);
   window.__g = { spinCar: (n, crash) => { const c = cars.find((o) => o.name === n) || cars[n]; window.__spinCrash = crash; const r = startSpin(c, false); window.__spinCrash = null; return r && c.name; }, spins: () => Object.assign({ cars: cars.filter((c) => c.nSpin || c.parked || /barrier|stalled/.test(c.retired || '')).map((c) => [c.name, c.nSpin || 0, c.retired || '']) }, SPINS), setQuali: (v) => { qualiType = v; qualiOn = isFly(); saveSettings(); if (typeof renderRaceHead === 'function') renderRaceHead(); if (menuStep === 'quali') applyStep(true); return qualiType; }, pitRetire: () => { const M = cars.find((c) => c.T && c.T.mate); if (M) retireCar(M, 'test'); return !!M; }, pitPlace: (m) => { const M = cars.find((c) => c.T && c.T.mate); if (!M || !P) return 'no car 2'; const s0 = P.s - m; M.s = s0; M.D = P.D - m; const q = posAt(s0, P.lat); M.x = q.x; M.y = q.y; M.a = headAt(s0); M.vx = P.vx; M.vy = P.vy; M.mode = 'track'; M.lapsDone = P.lapsDone; M.lat = M.base = M.dyn = P.lat; M.lapStart = P.lapStart; M.pitCool = 0; M.callPit = false; M.forcePit = false; return 'ok'; },
     fuelProbe: () => { const sv = { cars, P, raceT, state, LAPS, sc: ev.sc, yellows }, c = makeCar(PLAYER_T, 0); c.fuel = 100; c.tyre = c.nextTyre = 'M'; c.used = new Set(['M']); c.pitCool = 9999; c.react = 0.1; c.wear = 0;
       cars = [c]; yellows = []; ev.sc = null; const cl = ev.cells; ev.cells = []; LAPS = 99; state = 'race'; raceT = 0; let t = 0, f1 = null; const h = 1 / 60;
